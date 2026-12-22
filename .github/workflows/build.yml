@@ -46,6 +46,13 @@ jobs:
           echo "Projeto encontrado em: $PROJECT_DIR"
           echo "PROJECT_DIR=$PROJECT_DIR" >> "$GITHUB_ENV"
 
+      - name: Preserve extracted source for reconstruction
+        uses: actions/upload-artifact@v4
+        with:
+          name: ciclope-source-v040
+          path: ciclope-src/
+          retention-days: 14
+
       - name: Compile Cyclops mod
         run: gradle -p "$PROJECT_DIR" build --no-daemon
 
