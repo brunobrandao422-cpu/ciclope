@@ -32,7 +32,7 @@ jobs:
         shell: bash
         run: |
           mkdir -p ciclope-src
-          unzip -q -o Cyclops-0.7.0-source.zip -d ciclope-src
+          unzip -q -o Cyclops-0_7_0-source.zip -d ciclope-src
           PROJECT_BUILD=$(find ciclope-src -type f -name build.gradle -print -quit)
           if [ -z "$PROJECT_BUILD" ]; then
             PROJECT_BUILD=$(find ciclope-src -type f -name build.gradle.kts -print -quit)
