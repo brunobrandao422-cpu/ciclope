@@ -1,4 +1,4 @@
-name: Build Ciclope
+name: Build Cyclops 0.6.1
 
 on:
   push:
@@ -28,38 +28,31 @@ jobs:
         with:
           gradle-version: '8.10.2'
 
-      - name: Extract Cyclops source archive
+      - name: Extract Cyclops 0.6.1 source
         shell: bash
         run: |
           mkdir -p ciclope-src
-          unzip -q -o ciclope-cyclops-v0.4.0-source.zip -d ciclope-src
+          unzip -q -o Cyclops-0.6.1-source.zip -d ciclope-src
           PROJECT_BUILD=$(find ciclope-src -type f -name build.gradle -print -quit)
           if [ -z "$PROJECT_BUILD" ]; then
             PROJECT_BUILD=$(find ciclope-src -type f -name build.gradle.kts -print -quit)
           fi
           if [ -z "$PROJECT_BUILD" ]; then
-            echo "Não encontrei build.gradle no ZIP do Ciclope."
-            find ciclope-src -maxdepth 4 -type f | head -80
+            echo "Não encontrei build.gradle no ZIP do Cyclops."
+            find ciclope-src -maxdepth 5 -type f | head -100
             exit 1
           fi
           PROJECT_DIR=$(dirname "$PROJECT_BUILD")
           echo "Projeto encontrado em: $PROJECT_DIR"
           echo "PROJECT_DIR=$PROJECT_DIR" >> "$GITHUB_ENV"
 
-      - name: Preserve extracted source for reconstruction
-        uses: actions/upload-artifact@v4
-        with:
-          name: ciclope-source-v040
-          path: ciclope-src/
-          retention-days: 14
-
       - name: Compile Cyclops mod
         run: gradle -p "$PROJECT_DIR" build --no-daemon
 
-      - name: Upload Cyclops JAR
+      - name: Upload Cyclops 0.6.1 JAR
         uses: actions/upload-artifact@v4
         with:
-          name: ciclope-build
+          name: Cyclops-0.6.1
           path: ciclope-src/**/build/libs/*.jar
           if-no-files-found: error
           retention-days: 14
