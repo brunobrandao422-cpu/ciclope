@@ -29,17 +29,22 @@ jobs:
           gradle-version: '8.10.2'
 
       - name: Extract Cyclops source archive
+        shell: bash
         run: |
           mkdir -p ciclope-src
           unzip -q -o ciclope-cyclops-v0.4.0-source.zip -d ciclope-src
-          echo "Arquivos Gradle encontrados:"
-          find ciclope-src -type f \\( -name build.gradle -o -name build.gradle.kts \\) -print
-          PROJECT_BUILD="$(find ciclope-src -type f \\( -name build.gradle -o -name build.gradle.kts \\) -print -quit)"
+          PROJECT_BUILD=$(find ciclope-src -type f -name build.gradle -print -quit)
+          if [ -z "$PROJECT_BUILD" ]; then
+            PROJECT_BUILD=$(find ciclope-src -type f -name build.gradle.kts -print -quit)
+          fi
           if [ -z "$PROJECT_BUILD" ]; then
             echo "Não encontrei build.gradle no ZIP do Ciclope."
+            find ciclope-src -maxdepth 4 -type f | head -80
             exit 1
           fi
-          echo "PROJECT_DIR=$(dirname "$PROJECT_BUILD")" >> "$GITHUB_ENV"
+          PROJECT_DIR=$(dirname "$PROJECT_BUILD")
+          echo "Projeto encontrado em: $PROJECT_DIR"
+          echo "PROJECT_DIR=$PROJECT_DIR" >> "$GITHUB_ENV"
 
       - name: Compile Cyclops mod
         run: gradle -p "$PROJECT_DIR" build --no-daemon
