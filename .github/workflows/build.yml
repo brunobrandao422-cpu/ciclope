@@ -1,4 +1,4 @@
-name: Build Ciclope / Prisma
+name: Build Ciclope
 
 on:
   push:
@@ -28,16 +28,26 @@ jobs:
         with:
           gradle-version: '8.10.2'
 
-      - name: Extract source archive
-        run: unzip -o prisma-vanguarda-v2.zip -d .
+      - name: Extract Cyclops source archive
+        run: |
+          mkdir -p ciclope-src
+          unzip -q -o ciclope-cyclops-v0.4.0-source.zip -d ciclope-src
+          echo "Arquivos Gradle encontrados:"
+          find ciclope-src -type f \\( -name build.gradle -o -name build.gradle.kts \\) -print
+          PROJECT_BUILD="$(find ciclope-src -type f \\( -name build.gradle -o -name build.gradle.kts \\) -print -quit)"
+          if [ -z "$PROJECT_BUILD" ]; then
+            echo "Não encontrei build.gradle no ZIP do Ciclope."
+            exit 1
+          fi
+          echo "PROJECT_DIR=$(dirname "$PROJECT_BUILD")" >> "$GITHUB_ENV"
 
-      - name: Compile mod
-        run: gradle -p prisma build --no-daemon
+      - name: Compile Cyclops mod
+        run: gradle -p "$PROJECT_DIR" build --no-daemon
 
-      - name: Upload JAR
+      - name: Upload Cyclops JAR
         uses: actions/upload-artifact@v4
         with:
           name: ciclope-build
-          path: prisma/build/libs/*.jar
+          path: ciclope-src/**/build/libs/*.jar
           if-no-files-found: error
           retention-days: 14
