@@ -1,4 +1,4 @@
-name: Build Cyclops 0.9.2
+name: Build Cyclops 0.10.0
 
 on:
   push:
@@ -28,17 +28,17 @@ jobs:
         with:
           gradle-version: '8.10.2'
 
-      - name: Extract Cyclops 0.9.2 source
+      - name: Extract Cyclops 0.10.0 source
         shell: bash
         run: |
           mkdir -p ciclope-src
-          unzip -q -o Cyclops-0_9_2-source.zip -d ciclope-src
+          unzip -q -o Cyclops-0_10_0-source.zip -d ciclope-src
           PROJECT_BUILD=$(find ciclope-src -type f -name build.gradle -print -quit)
           if [ -z "$PROJECT_BUILD" ]; then
             PROJECT_BUILD=$(find ciclope-src -type f -name build.gradle.kts -print -quit)
           fi
           if [ -z "$PROJECT_BUILD" ]; then
-            echo "Não encontrei build.gradle no ZIP do Cyclops."
+            echo "Não encontrei build.gradle no ZIP do Cyclops 0.10.0."
             find ciclope-src -maxdepth 5 -type f | head -100
             exit 1
           fi
@@ -46,13 +46,13 @@ jobs:
           echo "Projeto encontrado em: $PROJECT_DIR"
           echo "PROJECT_DIR=$PROJECT_DIR" >> "$GITHUB_ENV"
 
-      - name: Compile Cyclops mod
+      - name: Compile Cyclops 0.10.0 mod
         run: gradle -p "$PROJECT_DIR" build --no-daemon
 
-      - name: Upload Cyclops 0.9.2 X-Men JAR
+      - name: Upload Cyclops 0.10.0 JAR
         uses: actions/upload-artifact@v4
         with:
-          name: Cyclops-0.9.2
+          name: Cyclops-0.10.0
           path: ciclope-src/**/build/libs/*.jar
           if-no-files-found: error
           retention-days: 14
